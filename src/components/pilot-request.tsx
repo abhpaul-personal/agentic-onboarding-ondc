@@ -66,15 +66,11 @@ export function PilotRequestButton({ contactEmail }: { contactEmail: string | nu
     close();
   };
 
+  if (!contactEmail) return null;
+
   return (
     <>
-      <Button
-        variant="primary"
-        type="button"
-        disabled={!contactEmail}
-        title={contactEmail ? undefined : "Pilot contact email isn't configured on this deployment yet."}
-        onClick={() => setOpen(true)}
-      >
+      <Button variant="primary" type="button" onClick={() => setOpen(true)}>
         Request a pilot
       </Button>
 
