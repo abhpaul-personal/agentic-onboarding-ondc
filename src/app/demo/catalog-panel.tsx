@@ -4,17 +4,32 @@ import { useState } from "react";
 import * as actions from "./actions";
 import { ScorecardLink } from "./scorecard-link";
 import { useLiveModePassphrase } from "./live-mode-context";
+import { useBrandPreview } from "./brand-preview-context";
 import type { DemoState } from "@/lib/demo/state";
 import { Button, Card, Chip, Confidence } from "@/components/ui";
 import { targetLabel } from "@/lib/schemas/mapping-target";
 
+/** A gate step's n is "G0".."G4" (never "FQ", a stage number, or "S1"/"S2"). */
+function isGateStepNumber(n: string): boolean {
+  return /^G\d$/.test(n);
+}
+
 function StepHead({ n, label, extra }: { n: string; label: string; extra?: React.ReactNode }) {
+  const brand = useBrandPreview();
+  const showBrand = brand.enabled && isGateStepNumber(n);
   return (
     <div className="mb-3 flex items-center justify-between gap-2">
       <h3 className="text-base font-semibold">
         {n} · {label}
       </h3>
-      {extra}
+      <div className="flex items-center gap-2">
+        {showBrand && (
+          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[var(--accent)] px-2 py-0.5 text-[11.5px] font-semibold text-white">
+            {brand.name}
+          </span>
+        )}
+        {extra}
+      </div>
     </div>
   );
 }

@@ -14,6 +14,26 @@ for (const path of PAGES) {
   });
 }
 
+test("white-label preview toggle shows the fictional brand on a gate screen, with no new accessibility violations", async ({
+  page,
+}) => {
+  await page.goto("/demo");
+  await page.getByLabel("Preview as a seller app").check();
+  await expect(page.getByText("Bazaarline Seller")).toBeVisible(); // the demo header itself rebrands
+
+  await page.getByText("Tilwari Masala Ghar").click();
+  await page.getByRole("button", { name: "Run seller intake agent" }).click();
+  await page.getByRole("button", { name: "Run verification" }).click();
+
+  // G0 is a gate screen: it must show the fictional brand while preview is on.
+  await expect(page.getByRole("heading", { name: /G0/ })).toBeVisible();
+  await expect(page.getByText("Bazaarline Seller")).toHaveCount(2); // header + this gate screen
+
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+  expect(serious, JSON.stringify(serious, null, 1)).toEqual([]);
+});
+
 test("every demo gate and step button is reachable by keyboard", async ({ page }) => {
   await page.goto("/demo");
   await page.getByText("Sakhi Annapurna cooperative").click();

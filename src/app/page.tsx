@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Card, Chip } from "@/components/ui";
+import { PilotRequestButton } from "@/components/pilot-request";
 
 export default function Home() {
+  const pilotContactEmail = process.env.PILOT_CONTACT_EMAIL ?? null;
   return (
     <div className="space-y-10">
       <section className="grid grid-cols-[1.25fr_1fr] gap-6 max-md:grid-cols-1">
@@ -40,6 +42,7 @@ export default function Home() {
             >
               Full PRD
             </a>
+            <PilotRequestButton contactEmail={pilotContactEmail} />
           </div>
         </div>
         <Card>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Card } from "@/components/ui";
+import { PilotRequestButton } from "@/components/pilot-request";
 
 export const metadata = {
   title: "Case study",
@@ -15,6 +16,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export default function CaseStudyPage() {
+  const pilotContactEmail = process.env.PILOT_CONTACT_EMAIL ?? null;
   return (
     <article className="space-y-10">
       <header>
@@ -169,6 +171,15 @@ export default function CaseStudyPage() {
             Download the evaluation kit
           </Link>
         </div>
+      </Card>
+
+      <Card className="text-center">
+        <h3 className="mb-1 text-base font-semibold">Interested in a pilot?</h3>
+        <p className="mb-3 text-sm text-[var(--ink2)]">
+          I&apos;d like to hear from a seller app or network participant who wants to try this on a
+          real catalog.
+        </p>
+        <PilotRequestButton contactEmail={pilotContactEmail} />
       </Card>
     </article>
   );

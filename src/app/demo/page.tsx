@@ -1,5 +1,6 @@
 import { DemoClient } from "./demo-client";
 import { LiveModeProvider } from "./live-mode-context";
+import { BrandPreviewProvider } from "./brand-preview-context";
 
 export const metadata = {
   title: "Run the demo",
@@ -7,8 +8,10 @@ export const metadata = {
 
 export default function DemoPage() {
   return (
-    <LiveModeProvider>
-      <DemoClient />
-    </LiveModeProvider>
+    <BrandPreviewProvider>
+      <LiveModeProvider>
+        <DemoClient />
+      </LiveModeProvider>
+    </BrandPreviewProvider>
   );
 }
