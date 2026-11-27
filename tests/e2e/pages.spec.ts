@@ -43,6 +43,57 @@ test("scorecard page without a run shows the placeholder", async ({ page }) => {
   await expect(page.getByRole("main").getByRole("link", { name: "Run the demo" })).toBeVisible();
 });
 
+test("pilot request form offers Gmail (to/su/body, + preserved), an email-app link, and a copy fallback", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Request a pilot" }).click();
+
+  await page.getByLabel("Name").fill("Asha Verma");
+  await page.getByLabel("Seller app or company").fill("QuickKart Seller App");
+  await page.getByLabel("Sellers onboarded per month").fill("300");
+  await page.getByLabel("WhatsApp").check();
+  await page.getByLabel("Message").fill("Interested in a 3-month pilot across 20 sellers.");
+  await page.getByRole("button", { name: "Continue" }).click();
+
+  // The address is shown as plain text on this step (both inline and in the
+  // preview block below), not just embedded in the links.
+  await expect(page.getByText("pilot+test@example.com").first()).toBeVisible();
+
+  const gmailHref = await page.getByRole("link", { name: "Send with Gmail" }).getAttribute("href");
+  expect(gmailHref).toBeTruthy();
+  const gmailUrl = new URL(gmailHref!);
+  expect(gmailUrl.origin + gmailUrl.pathname).toBe("https://mail.google.com/mail/");
+  // The raw query string must carry "%2B" for the "+", never a bare "+"
+  // (which a form-urlencoded parser, like Gmail's, would read as a space).
+  expect(gmailHref).toContain("to=pilot%2Btest%40example.com");
+  // And URLSearchParams.get() itself decodes percent-encoding, so reading
+  // "to" back out proves the address round-trips correctly, not just that
+  // the raw query string happens to look right.
+  expect(gmailUrl.searchParams.get("to")).toBe("pilot+test@example.com");
+  expect(gmailUrl.searchParams.get("su")).toBe("Pilot request from QuickKart Seller App");
+  const gmailBody = gmailUrl.searchParams.get("body") ?? "";
+  expect(gmailBody).toContain("Name: Asha Verma");
+  expect(gmailBody).toContain("Seller app or company: QuickKart Seller App");
+  expect(gmailBody).toContain("Sellers onboarded per month: 300");
+  expect(gmailBody).toContain("Catalog sources: WhatsApp");
+  expect(gmailBody).toContain("Interested in a 3-month pilot across 20 sellers.");
+
+  const mailHref = await page.getByRole("link", { name: "Use my email app" }).getAttribute("href");
+  expect(mailHref).toBe(
+    `mailto:pilot+test@example.com?subject=${encodeURIComponent("Pilot request from QuickKart Seller App")}&body=${encodeURIComponent(gmailBody)}`,
+  );
+
+  await page.getByRole("button", { name: "Copy details" }).click();
+  await expect(page.getByText("Copied.")).toBeVisible();
+  const clipboardText = await page.evaluate(() => navigator.clipboard.readText());
+  expect(clipboardText).toContain("To: pilot+test@example.com");
+  expect(clipboardText).toContain("Subject: Pilot request from QuickKart Seller App");
+  expect(clipboardText).toContain("Name: Asha Verma");
+});
+
 test("footer appears on every page with the required disclaimer, worded the same everywhere", async ({ page }) => {
   for (const path of ["/", "/demo", "/scorecard", "/kit", "/case-study"]) {
     await page.goto(path);

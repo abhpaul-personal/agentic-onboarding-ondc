@@ -27,6 +27,12 @@ export default defineConfig({
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
-    env: { NODE_OPTIONS: "--require ./tests/e2e/no-network-guard.cjs" },
+    env: {
+      NODE_OPTIONS: "--require ./tests/e2e/no-network-guard.cjs",
+      // A fixed, fake address so the "Request a pilot" button is testable
+      // here without needing the real production PILOT_CONTACT_EMAIL. Keeps
+      // a "+" like the real address does, so the encoding tests are real.
+      PILOT_CONTACT_EMAIL: "pilot+test@example.com",
+    },
   },
 });
